@@ -4,11 +4,11 @@
 var WidgetMetadata = {
   "id": "com.capy.txxkl7s60j",
   "title": "糖心Vlog",
-  "version": "1.0.2",
-  "description": "糖心Vlog（CapyPlayer 版，",
+  "version": "1.0.3",
+  "description": "糖心Vlog（CapyPlayer 版，复用现有糖心后台）",
   "author": "李小白",
   "site": "https://txxkl7s60j.com",
-  "timeoutSeconds": 30,
+  "timeoutSeconds": 60,
   "retryCount": 1,
   "globalParams": [
     {
@@ -2739,7 +2739,7 @@ async function txRaw(path, data, token, st, viaWorker) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     data: JSON.stringify({ url: url, headers: headers, bodyBase64: b64encode(wire) }),
-    timeout: 20
+    timeout: 35
   });
   var reply = capRespJson(r);
   if (!reply || reply.ok !== true) throw new Error("中转代理失败：" + (reply && reply.error ? reply.error : "无响应"));
@@ -2908,59 +2908,1441 @@ function txHasTag(m, tagId) {
   return false;
 }
 
-// ===== 服务器动态选项（后台已定时抓取）=====
+// ===== 静态选项快照（写死，避免客户端 /options 2 秒 receive timeout）=====
+var TX_CHANNELMAP_STATIC = {
+  "1": "1",
+  "3": "1",
+  "4": "1",
+  "5": "1",
+  "6": "2",
+  "8": "1",
+  "9": "1",
+  "12": "1",
+  "19": "2",
+  "21": "2",
+  "22": "2",
+  "23": "1",
+  "37": "4",
+  "38": "4",
+  "39": "4",
+  "40": "4",
+  "41": "4",
+  "42": "7",
+  "43": "4",
+  "44": "4",
+  "45": "7",
+  "46": "4",
+  "47": "4",
+  "48": "7",
+  "50": "4",
+  "51": "4",
+  "52": "4",
+  "53": "4",
+  "54": "7",
+  "55": "4",
+  "57": "7",
+  "58": "4",
+  "59": "7",
+  "60": "4",
+  "61": "4",
+  "62": "7",
+  "65": "4",
+  "87": "7",
+  "88": "7",
+  "89": "7",
+  "90": "7",
+  "91": "7",
+  "92": "7",
+  "93": "7",
+  "94": "7",
+  "95": "7",
+  "96": "7",
+  "97": "7",
+  "98": "7",
+  "99": "7",
+  "100": "7",
+  "101": "7",
+  "103": "7",
+  "104": "7",
+  "105": "7",
+  "108": "8",
+  "109": "8",
+  "110": "8",
+  "111": "8",
+  "112": "8",
+  "113": "8",
+  "114": "8",
+  "115": "8",
+  "116": "8",
+  "117": "8",
+  "119": "8",
+  "122": "8",
+  "123": "8",
+  "125": "8",
+  "127": "8",
+  "130": "9",
+  "131": "9",
+  "132": "9",
+  "133": "9",
+  "134": "9",
+  "136": "9",
+  "137": "9",
+  "139": "9",
+  "140": "9",
+  "184": "4",
+  "185": "4",
+  "186": "4",
+  "187": "4",
+  "188": "4",
+  "189": "4",
+  "190": "4",
+  "191": "4",
+  "192": "4",
+  "193": "4",
+  "194": "4",
+  "195": "4",
+  "196": "4",
+  "197": "9",
+  "198": "4",
+  "199": "4",
+  "200": "9",
+  "201": "4",
+  "202": "4",
+  "203": "4",
+  "204": "4",
+  "205": "4",
+  "206": "4",
+  "207": "4",
+  "208": "4",
+  "209": "4",
+  "210": "4",
+  "211": "4",
+  "212": "9",
+  "213": "9",
+  "214": "9",
+  "215": "9",
+  "216": "4",
+  "217": "4",
+  "218": "9",
+  "219": "8",
+  "220": "8",
+  "221": "8",
+  "222": "8",
+  "223": "8",
+  "224": "8",
+  "226": "9",
+  "227": "9",
+  "228": "9",
+  "229": "9",
+  "230": "9",
+  "231": "9",
+  "232": "9",
+  "233": "9",
+  "234": "9",
+  "235": "9",
+  "236": "9",
+  "237": "9",
+  "238": "1",
+  "240": "2",
+  "241": "1",
+  "244": "1",
+  "245": "2",
+  "247": "7",
+  "248": "9",
+  "249": "9",
+  "250": "9",
+  "251": "9",
+  "252": "9",
+  "253": "1",
+  "254": "1",
+  "255": "2",
+  "256": "2",
+  "257": "2",
+  "258": "2",
+  "259": "2",
+  "260": "2",
+  "262": "4",
+  "263": "4",
+  "264": "4"
+};
+var TX_BLOCKFILTERS_STATIC = {
+  "1": {
+    "tag_id": "1771",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "3": {
+    "cat_id": "141",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "4": {
+    "cat_id": "138,139,141",
+    "tag_id": "272",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "5": {
+    "tag_id": "1778",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "6": {
+    "cat_id": "56",
+    "tag_id": "443,546,372",
+    "img_type": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "8": {
+    "cat_id": "118",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "9": {
+    "tag_id": "1711",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "12": {
+    "tag_id": "385",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "19": {
+    "cat_id": "128,130,131,136",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "21": {
+    "cat_id": "138,139,141,163",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "22": {
+    "canvas": "short",
+    "cat_id": "150",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "23": {
+    "home_ids": "16747156,29391535,33086089,71665275,79594229,84383834,84383846,84383853,87851346,89637184,90790596,92316800,92386924,93155492,95670507,95728968,98363720,100065881,100299935,101670610,102164698,103959821,104545659,105688374,105724110",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "37": {
+    "home_id": "118591730",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "38": {
+    "home_id": "89486120",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "39": {
+    "home_id": "112165161",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "40": {
+    "home_id": "30110215",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "41": {
+    "home_id": "56127895",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "42": {
+    "home_id": "3273096",
+    "is_hot": "y",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical",
+    "order": "hot"
+  },
+  "43": {
+    "home_id": "67607319",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "44": {
+    "home_id": "74068627",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "45": {
+    "home_id": "57734092",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "46": {
+    "home_id": "35081590",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "47": {
+    "home_id": "77957477",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "48": {
+    "home_id": "71318322",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "50": {
+    "home_id": "26049856",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "51": {
+    "home_id": "71718475",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "52": {
+    "home_id": "33434805",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "53": {
+    "home_id": "61169047",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "54": {
+    "home_id": "15204059",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "55": {
+    "home_id": "15115285",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "57": {
+    "home_id": "11955851",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "58": {
+    "home_id": "36455840",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "59": {
+    "home_id": "15710991",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "60": {
+    "home_id": "17128377",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "61": {
+    "home_id": "21312311",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "62": {
+    "home_id": "20739769",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "65": {
+    "home_id": "118464056",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "87": {
+    "home_id": "3417449",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "88": {
+    "home_id": "2956064",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "89": {
+    "home_id": "32907095",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "90": {
+    "home_id": "30072054",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "91": {
+    "home_id": "36",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "92": {
+    "home_id": "5918559",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "93": {
+    "home_id": "5043",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "94": {
+    "home_id": "7745821",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "95": {
+    "home_id": "3611588",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "96": {
+    "home_id": "2956483",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "97": {
+    "home_id": "6875103",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "98": {
+    "home_id": "2372537",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "99": {
+    "home_id": "22503067",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "100": {
+    "home_id": "22491463",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "101": {
+    "home_id": "20754200",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "103": {
+    "home_id": "1301308",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "104": {
+    "home_id": "37734977",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "105": {
+    "home_id": "35404571",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "108": {
+    "home_id": "30071772",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "109": {
+    "home_id": "13957268",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "110": {
+    "img_type": "long",
+    "canvas": "long",
+    "home_id": "40615480",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "111": {
+    "home_id": "18717008",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "112": {
+    "home_id": "72305084",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "113": {
+    "img_type": "short",
+    "home_id": "17848814",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "114": {
+    "img_type": "long",
+    "home_id": "57203765",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "115": {
+    "home_id": "74697435",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "116": {
+    "home_id": "8898095",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "117": {
+    "home_id": "20065361",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "119": {
+    "home_id": "30826198",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "122": {
+    "home_id": "37665137",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "123": {
+    "home_id": "31079082",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "125": {
+    "home_id": "34253562",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "127": {
+    "home_id": "19176870",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "130": {
+    "home_id": "23012907",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "131": {
+    "home_id": "58569292",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "132": {
+    "home_id": "69420291",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "133": {
+    "home_id": "63377135",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "134": {
+    "home_id": "33",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "136": {
+    "home_id": "39071788",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "137": {
+    "home_id": "32",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "139": {
+    "home_id": "31282916",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "140": {
+    "home_ids": "20816635,73525,26697635,19957039,8033308,1447121,1447502,37,39,40,47",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "184": {
+    "home_id": "112121134",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "185": {
+    "home_id": "71665274",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "186": {
+    "home_id": "105329144",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "187": {
+    "home_ids": "56127895,30110215,67607319,71665274,89486120,89289346,118591730,114754343,112121134,110575077,112165161,96255325,108865204,102164698,100110725,100017564,111993087,100065899,101566823,112834400,68455750,111944071,102113334,97294288,110302715,110262529,110135115,88536648,100065881,105329144,74068627,35081590,77957477,71718475,33434805,61169047,15115285,106193887,26049856,36455840,17128377,21312311,74518052,83105665,127749971,140147675,140606247",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical",
+    "order": "hot"
+  },
+  "188": {
+    "home_id": "100065881",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "189": {
+    "home_id": "96255325",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "190": {
+    "home_id": "89289346",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "191": {
+    "home_id": "88536648",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "192": {
+    "home_id": "110135115",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "193": {
+    "home_id": "110262529",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "194": {
+    "home_id": "110302715",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "195": {
+    "home_id": "97294288",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "196": {
+    "home_id": "102113334",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "197": {
+    "home_id": "140606252",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "198": {
+    "home_id": "111944071",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "199": {
+    "home_id": "68455750",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "200": {
+    "home_id": "140606249",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "201": {
+    "home_id": "100065899",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "202": {
+    "home_id": "112834400",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "203": {
+    "home_id": "101566823",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "204": {
+    "home_id": "111993087",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "205": {
+    "home_id": "100017564",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "206": {
+    "home_id": "114754343",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "207": {
+    "home_id": "106193887",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "208": {
+    "home_id": "100110725",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "209": {
+    "home_id": "110575077",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "210": {
+    "home_id": "102164698",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "211": {
+    "home_id": "108865204",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "212": {
+    "home_id": "140606393",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "213": {
+    "home_id": "140606254",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "214": {
+    "home_id": "140606092",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "215": {
+    "home_id": "37",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "216": {
+    "home_id": "83105665",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "217": {
+    "home_id": "74518052",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "218": {
+    "home_id": "140606109",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "219": {
+    "home_id": "108856994",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "220": {
+    "home_id": "97159831",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "221": {
+    "home_id": "123815611",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "222": {
+    "home_id": "90487663",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "223": {
+    "home_id": "69420282",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "224": {
+    "home_id": "120023182",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "226": {
+    "home_id": "127750044",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "227": {
+    "home_id": "127750043",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "228": {
+    "home_id": "127750042",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "229": {
+    "home_id": "127750041",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "230": {
+    "home_id": "140604690",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "231": {
+    "home_id": "140604689",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "232": {
+    "home_id": "140604688",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "233": {
+    "home_id": "140604687",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "234": {
+    "home_id": "127750059",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "235": {
+    "home_id": "127750058",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "236": {
+    "home_id": "127750057",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "237": {
+    "home_id": "127750056",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "238": {
+    "cat_id": "138,139,141",
+    "tag_id": "104",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "240": {
+    "cat_id": "154",
+    "canvas": "short",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "241": {
+    "tag_id": "406",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "244": {
+    "tag_id": "1772",
+    "canvas": "short",
+    "img_type": "short",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "245": {
+    "canvas": "short",
+    "tag_id": "695",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "247": {
+    "home_id": "84383869",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "248": {
+    "home_id": "127749943",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "249": {
+    "home_id": "127749942",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "250": {
+    "home_id": "127749941",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "251": {
+    "home_id": "127749940",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "252": {
+    "home_id": "127749939",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "253": {
+    "cat_id": "138,139,141",
+    "tag_id": "107,466,469",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "254": {
+    "cat_id": "138,139,141",
+    "tag_id": "336",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "255": {
+    "cat_id": "56",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "256": {
+    "home_id": "51",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "257": {
+    "cat_id": "56",
+    "tag_id": "104,1753,1756,1750,619,515,687,1091,1185,620,668,689,616,699,618,1166",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "258": {
+    "cat_id": "140",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "259": {
+    "cat_id": "56",
+    "tag_id": "107",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "260": {
+    "cat_id": "56",
+    "tag_id": "336,694",
+    "canvas": "long",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "262": {
+    "home_id": "127749971",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "263": {
+    "home_id": "140147675",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  },
+  "264": {
+    "home_id": "140606247",
+    "order": "hot",
+    "page": 1,
+    "page_size": 24,
+    "position": "normal",
+    "ad_code": "app_data_list,app_data_list_vertical"
+  }
+};
+
 async function txServerOptions(kind, channel, params) {
-  var url = TX_RELAY_BASE + "/options?kind=" + encodeURIComponent(kind);
-  if (channel) url += "&channel=" + encodeURIComponent(channel);
-  try {
-    var r = await Widget.http.get(url, { timeout: 12 });
-    var j = capRespJson(r);
-    if (!j || j.ok !== true || !Array.isArray(j.items) || !j.items.length) return null;
-    var out = [];
-    for (var i = 0; i < j.items.length; i++) {
-      var it = j.items[i];
-      if (it && typeof it.title === "string" && typeof it.value === "string") {
-        out.push({ title: it.title, value: it.value });
-      }
-    }
-    return out.length ? out : null;
-  } catch (e) {
-    console.log("服务器选项读取失败：" + (e && e.message ? e.message : String(e)));
-    return null;
-  }
+  // 板块、标签、筛选参数已写死在组件里，不再请求 /options。
+  return null;
 }
-var TX_CHANNELMAP_CACHE = "tx_vlog_capy_channelmap_v1";
 async function txChannelMap(params) {
-  var cached = null;
-  try { cached = JSON.parse(Widget.storage.get(TX_CHANNELMAP_CACHE) || "null"); } catch (e) {}
-  if (cached && cached.t && Date.now() - cached.t < 6 * 3600 * 1000 && cached.map) return cached.map;
-  var opts = await txServerOptions("channelmap", "", params);
-  if (!opts || !opts.length) return {};
-  var map = {};
-  for (var i = 0; i < opts.length; i++) map[opts[i].value] = opts[i].title;
-  try { Widget.storage.set(TX_CHANNELMAP_CACHE, JSON.stringify({ t: Date.now(), map: map })); } catch (e) {}
-  return map;
+  return TX_CHANNELMAP_STATIC;
 }
-var TX_BLOCKFILTER_CACHE = "tx_vlog_capy_blockfilter_v1";
 async function txBlockFilter(section, params) {
-  var cached = null;
-  try { cached = JSON.parse(Widget.storage.get(TX_BLOCKFILTER_CACHE) || "{}"); } catch (e) { cached = {}; }
-  if (cached[section]) {
-    try { return JSON.parse(cached[section]); } catch (e) {}
-  }
-  var opts = await txServerOptions("blockfilter", section, params);
-  if (!opts || !opts.length) return null;
-  var raw = "";
-  for (var i = 0; i < opts.length; i++) {
-    if (opts[i].value && opts[i].value.charAt(0) === "{") { raw = opts[i].value; break; }
-  }
-  if (!raw) return null;
-  try {
-    var f = JSON.parse(raw);
-    cached[section] = raw;
-    try { Widget.storage.set(TX_BLOCKFILTER_CACHE, JSON.stringify(cached)); } catch (e) {}
-    return f;
-  } catch (e) { return null; }
+  return TX_BLOCKFILTERS_STATIC[String(section)] || null;
 }
 async function txSectionItems(section, order, page, params) {
   var f = await txBlockFilter(section, params);
@@ -3097,15 +4479,7 @@ async function loadHome(params) {
       ? await txChannelSections(owner, order, page, params)
       : await txCached("/movie/navBlock", { id: "1", page: String(page), order: order }, params, 0) || [];
   } else {
-    var homeFilter = null;
-    try {
-      var fopts = await txServerOptions("blockfilter", "1", params);
-      if (fopts && fopts.length) {
-        for (var fi = 0; fi < fopts.length; fi++) {
-          if (fopts[fi].value && fopts[fi].value.charAt(0) === "{") { homeFilter = JSON.parse(fopts[fi].value); break; }
-        }
-      }
-    } catch (e) {}
+    var homeFilter = TX_BLOCKFILTERS_STATIC["1"] || null;
     if (homeFilter) {
       var sd = {};
       for (var fk in homeFilter) if (Object.prototype.hasOwnProperty.call(homeFilter, fk)) sd[fk] = homeFilter[fk];
@@ -3311,7 +4685,7 @@ async function loadTagCategories(params) {
 }
 
 // ===== 详情与播放线路 =====
-async function capPlaySources(id, ctx) {
+async function capPlaySources(id, ctx, detail) {
   ctx = ctx || capCtx();
   var base = txPlayDomain(ctx);
   var mode = String(ctx.play_mode || "phone").trim();
@@ -3319,7 +4693,7 @@ async function capPlaySources(id, ctx) {
   if (mode === "server" && TX_RELAY_BASE) {
     try {
       var url = TX_RELAY_BASE + "/playurl?id=" + encodeURIComponent(id);
-      var r = await Widget.http.get(url, { timeout: 25 });
+      var r = await Widget.http.get(url, { timeout: 35 });
       var j = capRespJson(r);
       if (j && j.ok === true && Array.isArray(j.links) && j.links.length) {
         var out = j.links.map(function (l, idx) {
@@ -3334,7 +4708,7 @@ async function capPlaySources(id, ctx) {
     }
   }
   // 手机端解析（默认）：播放链接走 Worker，复用详情缓存。
-  var m = await txCached("/movie/detail", { id: id }, ctx, 180000, true);
+  var m = detail || await txCached("/movie/detail", { id: id }, ctx, 180000, true);
   return (m.play_links || []).map(function (l, idx) {
     return { id: "line-" + (idx + 1), title: l.name || l.code || ("线路 " + (idx + 1)),
       videoUrl: txAbs(l.m3u8_url || "", base), isDefault: idx === 0, customHeaders: {} };
@@ -3344,7 +4718,7 @@ async function capPlaySources(id, ctx) {
 async function loadDetail(link) {
   var id = String(link || "").replace(/^tx:/, "");
   var ctx = capCtx();
-  var m = await txCached("/movie/detail", { id: id }, ctx, 0, false);
+  var m = await txCached("/movie/detail", { id: id }, ctx, 0, true);
   var cast = [];
   var actors = m.actors || m.user_id || [];
   for (var i = 0; i < actors.length; i++) {
@@ -3358,7 +4732,7 @@ async function loadDetail(link) {
     var tn = typeof ts[j] === "object" ? (ts[j].name || "") : String(ts[j]);
     if (tn) tags.push(String(tn));
   }
-  var sources = await capPlaySources(id, ctx);
+  var sources = await capPlaySources(id, ctx, m);
   return {
     id: "tx:" + id,
     title: m.name || "未命名",
