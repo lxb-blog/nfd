@@ -2,149 +2,2235 @@
 // 说明：本组件不直连源站，所有 /txapi、/image、/options、/playurl 均调用现有
 //      糖心后台 tx.siyouyun.eu.org，后台代码与 Rex 版共用，无需改动后台。
 var WidgetMetadata = {
-  id: "com.capy.txxkl7s60j",
-  title: "糖心Vlog",
-  version: "1.0.1",
-  description: "糖心Vlog（CapyPlayer 版，复用现有糖心后台）",
-  author: "李小白",
-  site: "https://txxkl7s60j.com",
-  timeoutSeconds: 30,
-  retryCount: 1,
-  globalParams: [
-    { name: "token", type: "string", label: "站点 Token（可选，留空自动游客登录）", defaultValue: "" },
-    { name: "play_domain", type: "string", label: "播放域名（可选，留空用默认）",
-      description: "留空使用默认；可填官方备用线路，默认域名被地区屏蔽时用于切换", defaultValue: "" },
-    { name: "play_mode", type: "enum", label: "解析方式", defaultValue: "phone",
-      enumOptions: [
-        { title: "手机端解析（默认）", value: "phone" },
-        { title: "服务器解析（省手机流量）", value: "server" }
-      ] }
+  "id": "com.capy.txxkl7s60j",
+  "title": "糖心Vlog",
+  "version": "1.0.2",
+  "description": "糖心Vlog（CapyPlayer 版，复用现有糖心后台）",
+  "author": "李小白",
+  "site": "https://txxkl7s60j.com",
+  "timeoutSeconds": 30,
+  "retryCount": 1,
+  "globalParams": [
+    {
+      "name": "token",
+      "type": "string",
+      "label": "站点 Token（可选，留空自动游客登录）",
+      "defaultValue": ""
+    },
+    {
+      "name": "play_domain",
+      "type": "string",
+      "label": "播放域名（可选，留空用默认）",
+      "description": "留空使用默认；可填官方备用线路，默认域名被地区屏蔽时用于切换",
+      "defaultValue": ""
+    },
+    {
+      "name": "play_mode",
+      "type": "enum",
+      "label": "解析方式",
+      "defaultValue": "phone",
+      "enumOptions": [
+        {
+          "title": "手机端解析（默认）",
+          "value": "phone"
+        },
+        {
+          "title": "服务器解析（省手机流量）",
+          "value": "server"
+        }
+      ]
+    }
   ],
-  modules: [
-    { id: "home", title: "首页精选", type: "media_list", functionName: "loadHome", cacheDuration: 0,
-      params: [
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch1", title: "频道 · 精选", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "1" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch2", title: "频道 · 最新", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "2" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch4", title: "频道 · 原创", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "4" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch7", title: "频道 · 网黄", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "7" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch8", title: "频道 · 福利姬", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "8" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch20", title: "频道 · 典藏", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "20" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch9", title: "频道 · AV", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "9" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "ch21", title: "频道 · 国产", type: "media_list", functionName: "loadBlocks", cacheDuration: 0,
-      params: [
-        { name: "channel", type: "constant", defaultValue: "21" },
-        { name: "order", type: "enum", label: "排序", defaultValue: "new", enumOptions: [
-            { title: "最新", value: "new" },
-            { title: "热度最高", value: "hot" },
-            { title: "最多观看", value: "click" },
-            { title: "最多收藏", value: "favorite" }
-          ] },
-        { name: "section", type: "string", label: "板块 ID（留空全部）", defaultValue: "" },
-        { name: "tag", type: "string", label: "标签 ID（留空全部）", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "tag", title: "标签筛选", type: "media_list", functionName: "loadTag", cacheDuration: 0,
-      params: [
-        { name: "tag", type: "string", label: "标签 ID", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] },
-    { id: "search", title: "搜索", type: "media_list", functionName: "search", cacheDuration: 0,
-      params: [
-        { name: "keyword", type: "string", label: "关键词", defaultValue: "" },
-        { name: "page", type: "page" }
-      ] }
+  "modules": [
+    {
+      "id": "home",
+      "title": "首页精选",
+      "type": "media_list",
+      "functionName": "loadHome",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "糖心vlog ❤️ 专注原创100年",
+              "value": "1"
+            },
+            {
+              "title": "新人驾到—糖心宝藏新人✨",
+              "value": "3"
+            },
+            {
+              "title": "糖心探花—大神偷拍实录",
+              "value": "4"
+            },
+            {
+              "title": "糖心次元—Coser少女天花板",
+              "value": "5"
+            },
+            {
+              "title": "糖心福利姬—肤白鲍美水多",
+              "value": "8"
+            },
+            {
+              "title": "糖心虐爱—唤醒奴性基因",
+              "value": "9"
+            },
+            {
+              "title": "糖心企划—心愿剧情定制",
+              "value": "12"
+            },
+            {
+              "title": "糖心爆款—糖友大力推荐",
+              "value": "23"
+            },
+            {
+              "title": "糖心乱伦—爸爸内射给我",
+              "value": "238"
+            },
+            {
+              "title": "糖心福利—暖心博主免费放送",
+              "value": "241"
+            },
+            {
+              "title": "糖心Vloger—发现更多精彩💯",
+              "value": "244"
+            },
+            {
+              "title": "糖心奶牛—喝奶时间到🍬",
+              "value": "253"
+            },
+            {
+              "title": "糖心红杏—性瘾女神偷吃日记",
+              "value": "254"
+            }
+          ]
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch1",
+      "title": "频道 · 精选",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "1"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "糖心vlog ❤️ 专注原创100年",
+              "value": "1"
+            },
+            {
+              "title": "新人驾到—糖心宝藏新人✨",
+              "value": "3"
+            },
+            {
+              "title": "糖心探花—大神偷拍实录",
+              "value": "4"
+            },
+            {
+              "title": "糖心次元—Coser少女天花板",
+              "value": "5"
+            },
+            {
+              "title": "糖心福利姬—肤白鲍美水多",
+              "value": "8"
+            },
+            {
+              "title": "糖心虐爱—唤醒奴性基因",
+              "value": "9"
+            },
+            {
+              "title": "糖心企划—心愿剧情定制",
+              "value": "12"
+            },
+            {
+              "title": "糖心爆款—糖友大力推荐",
+              "value": "23"
+            },
+            {
+              "title": "糖心乱伦—爸爸内射给我",
+              "value": "238"
+            },
+            {
+              "title": "糖心福利—暖心博主免费放送",
+              "value": "241"
+            },
+            {
+              "title": "糖心Vloger—发现更多精彩💯",
+              "value": "244"
+            },
+            {
+              "title": "糖心奶牛—喝奶时间到🍬",
+              "value": "253"
+            },
+            {
+              "title": "糖心红杏—性瘾女神偷吃日记",
+              "value": "254"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "频道 · 最新",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "2"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "反差母狗—白天女神 晚上母狗",
+              "value": "6"
+            },
+            {
+              "title": "国产院线—免费好看不烧心",
+              "value": "19"
+            },
+            {
+              "title": "每晚22:00准时更新  每天都有新发现",
+              "value": "21"
+            },
+            {
+              "title": "国产小视频—越刷越带劲",
+              "value": "22"
+            },
+            {
+              "title": "连线裸聊—网络骚货1V1",
+              "value": "240"
+            },
+            {
+              "title": "东北热—中国人自己的“东京热”",
+              "value": "245"
+            },
+            {
+              "title": "国产精品—天生の精盆肉便器",
+              "value": "255"
+            },
+            {
+              "title": "黑料情报局—吃瓜第一线",
+              "value": "256"
+            },
+            {
+              "title": "国产乱伦—血亲诱惑 禁忌之恋",
+              "value": "257"
+            },
+            {
+              "title": "糖心给你不一样的故事",
+              "value": "258"
+            },
+            {
+              "title": "美乳女神—比你头都大一把抓不下",
+              "value": "259"
+            },
+            {
+              "title": "绿帽人妻—隔壁老王修水管",
+              "value": "260"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch4",
+      "title": "频道 · 原创",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "4"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "白虎喵",
+              "value": "37"
+            },
+            {
+              "title": "菠萝啤beer",
+              "value": "38"
+            },
+            {
+              "title": "梓怡学妹",
+              "value": "39"
+            },
+            {
+              "title": "Nanataipei",
+              "value": "40"
+            },
+            {
+              "title": "桥本香菜",
+              "value": "41"
+            },
+            {
+              "title": "饼干姐姐",
+              "value": "43"
+            },
+            {
+              "title": "小欣奈",
+              "value": "44"
+            },
+            {
+              "title": "捅主任",
+              "value": "46"
+            },
+            {
+              "title": "水冰月",
+              "value": "47"
+            },
+            {
+              "title": "锅锅酱",
+              "value": "50"
+            },
+            {
+              "title": "Make性专家",
+              "value": "51"
+            },
+            {
+              "title": "冉冉学姐",
+              "value": "52"
+            },
+            {
+              "title": "鸡教练",
+              "value": "53"
+            },
+            {
+              "title": "唐伯虎",
+              "value": "55"
+            },
+            {
+              "title": "香菜公主",
+              "value": "58"
+            },
+            {
+              "title": "奶茶妹妹",
+              "value": "60"
+            },
+            {
+              "title": "猫宝宝",
+              "value": "61"
+            },
+            {
+              "title": "美奈",
+              "value": "65"
+            },
+            {
+              "title": "萌宅卡",
+              "value": "184"
+            },
+            {
+              "title": "西野加奈",
+              "value": "185"
+            },
+            {
+              "title": "兔美酱",
+              "value": "186"
+            },
+            {
+              "title": "糖心女郎",
+              "value": "187"
+            },
+            {
+              "title": "鳗鱼烧",
+              "value": "188"
+            },
+            {
+              "title": "喵叽小糯",
+              "value": "189"
+            },
+            {
+              "title": "白菜妹妹",
+              "value": "190"
+            },
+            {
+              "title": "悠悠米",
+              "value": "191"
+            },
+            {
+              "title": "嫩小兔",
+              "value": "192"
+            },
+            {
+              "title": "琳琳学妹",
+              "value": "193"
+            },
+            {
+              "title": "白日梦想家",
+              "value": "194"
+            },
+            {
+              "title": "兮兮baby",
+              "value": "195"
+            },
+            {
+              "title": "星野兔",
+              "value": "196"
+            },
+            {
+              "title": "小向喵",
+              "value": "198"
+            },
+            {
+              "title": "樱井香乃",
+              "value": "199"
+            },
+            {
+              "title": "菠萝包",
+              "value": "201"
+            },
+            {
+              "title": "白婉婉",
+              "value": "202"
+            },
+            {
+              "title": "何美绪",
+              "value": "203"
+            },
+            {
+              "title": "萧初夏",
+              "value": "204"
+            },
+            {
+              "title": "雪碧哇塞",
+              "value": "205"
+            },
+            {
+              "title": "晚柠学姐",
+              "value": "206"
+            },
+            {
+              "title": "抹茶千层",
+              "value": "207"
+            },
+            {
+              "title": "爱吃雪糕",
+              "value": "208"
+            },
+            {
+              "title": "林婉婉",
+              "value": "209"
+            },
+            {
+              "title": "诺诺",
+              "value": "210"
+            },
+            {
+              "title": "小羊mm",
+              "value": "211"
+            },
+            {
+              "title": "苏小涵",
+              "value": "216"
+            },
+            {
+              "title": "情深叉喔",
+              "value": "217"
+            },
+            {
+              "title": "小痛仰",
+              "value": "262"
+            },
+            {
+              "title": "雪莉sherry",
+              "value": "263"
+            },
+            {
+              "title": "桥本玲奈",
+              "value": "264"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch7",
+      "title": "频道 · 网黄",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "7"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "柚子猫Yuzukitty—甜蜜心动的二次元女友",
+              "value": "42"
+            },
+            {
+              "title": "御梦子—绝色性感的榨精机器",
+              "value": "45"
+            },
+            {
+              "title": "二代cc",
+              "value": "48"
+            },
+            {
+              "title": "小桃酱—纯欲少女性解放",
+              "value": "54"
+            },
+            {
+              "title": "甜心宝贝",
+              "value": "57"
+            },
+            {
+              "title": "斯文禽兽",
+              "value": "59"
+            },
+            {
+              "title": "国产D先生",
+              "value": "62"
+            },
+            {
+              "title": "玩偶姐姐—口罩&眼神的“纯欲”鼻祖",
+              "value": "87"
+            },
+            {
+              "title": "下面有根棒棒糖—你一顶我就叫～",
+              "value": "88"
+            },
+            {
+              "title": "Apple—淫骚丝袜美少妇",
+              "value": "89"
+            },
+            {
+              "title": "Yua—小日子的“挖矿”能手",
+              "value": "90"
+            },
+            {
+              "title": "刘玥—臣服在洋屌之下的清华留子",
+              "value": "91"
+            },
+            {
+              "title": "日系少女地雷",
+              "value": "92"
+            },
+            {
+              "title": "绿帽人妻EXHIB MASTER",
+              "value": "93"
+            },
+            {
+              "title": "泰国网黄Obokozu",
+              "value": "94"
+            },
+            {
+              "title": "京圈嫩模瑶瑶",
+              "value": "95"
+            },
+            {
+              "title": "台湾粉红兔",
+              "value": "96"
+            },
+            {
+              "title": "谭晓彤—韵味十足的吊钟乳御姐",
+              "value": "97"
+            },
+            {
+              "title": "Miss A",
+              "value": "98"
+            },
+            {
+              "title": "Bigfan13yo—最爱老汉推车直顶花心",
+              "value": "99"
+            },
+            {
+              "title": "韩国反差母狗-레아커플",
+              "value": "100"
+            },
+            {
+              "title": "辛尤里—湾湾爆炸巨乳福利姬",
+              "value": "101"
+            },
+            {
+              "title": "爱丝袜的Vivian姐",
+              "value": "103"
+            },
+            {
+              "title": "CD大小姐",
+              "value": "104"
+            },
+            {
+              "title": "老虎菜",
+              "value": "105"
+            },
+            {
+              "title": "Miuzxc—越南阿黑颜兼喷水机",
+              "value": "247"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch8",
+      "title": "频道 · 福利姬",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "8"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "米娜学姐",
+              "value": "108"
+            },
+            {
+              "title": "安安老师",
+              "value": "109"
+            },
+            {
+              "title": "酥酥",
+              "value": "110"
+            },
+            {
+              "title": "极品萝莉-喵wink",
+              "value": "111"
+            },
+            {
+              "title": "花菜",
+              "value": "112"
+            },
+            {
+              "title": "骚萝baby",
+              "value": "113"
+            },
+            {
+              "title": "小晚酱",
+              "value": "114"
+            },
+            {
+              "title": "耀灵",
+              "value": "115"
+            },
+            {
+              "title": "白桃少女",
+              "value": "116"
+            },
+            {
+              "title": "洛丽塔少女-可爱兔",
+              "value": "117"
+            },
+            {
+              "title": "芋圆",
+              "value": "119"
+            },
+            {
+              "title": "抖阴裸舞-小简",
+              "value": "122"
+            },
+            {
+              "title": "软妹",
+              "value": "123"
+            },
+            {
+              "title": "小爱神",
+              "value": "125"
+            },
+            {
+              "title": "桃谷谷",
+              "value": "127"
+            },
+            {
+              "title": "菜菜最花",
+              "value": "219"
+            },
+            {
+              "title": "工藤静香",
+              "value": "220"
+            },
+            {
+              "title": "蜡笔甜心",
+              "value": "221"
+            },
+            {
+              "title": "小奈",
+              "value": "222"
+            },
+            {
+              "title": "黑猫露娜酱",
+              "value": "223"
+            },
+            {
+              "title": "酒酱",
+              "value": "224"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch20",
+      "title": "频道 · 典藏",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "20"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "轻口调教",
+              "value": "76"
+            },
+            {
+              "title": "自慰喷水",
+              "value": "87"
+            },
+            {
+              "title": "巨乳萝莉",
+              "value": "90"
+            },
+            {
+              "title": "约炮嫖娼",
+              "value": "92"
+            },
+            {
+              "title": "全家乱伦",
+              "value": "104"
+            },
+            {
+              "title": "清纯学妹",
+              "value": "113"
+            },
+            {
+              "title": "强奸迷奸",
+              "value": "155"
+            },
+            {
+              "title": "国产自拍",
+              "value": "240"
+            },
+            {
+              "title": "偷拍实录",
+              "value": "275"
+            },
+            {
+              "title": "多人群P",
+              "value": "342"
+            },
+            {
+              "title": "勾引搭讪",
+              "value": "343"
+            },
+            {
+              "title": "反差母狗",
+              "value": "372"
+            },
+            {
+              "title": "女同百合",
+              "value": "452"
+            },
+            {
+              "title": "黑料泄密",
+              "value": "548"
+            },
+            {
+              "title": "车震野战",
+              "value": "577"
+            },
+            {
+              "title": "绿帽淫妻",
+              "value": "694"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch9",
+      "title": "频道 · AV",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "9"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "枫可怜",
+              "value": "130"
+            },
+            {
+              "title": "桃乃木香奈",
+              "value": "131"
+            },
+            {
+              "title": "河北彩花",
+              "value": "132"
+            },
+            {
+              "title": "森泽佳奈",
+              "value": "133"
+            },
+            {
+              "title": "三上悠亚",
+              "value": "134"
+            },
+            {
+              "title": "七泽美亚",
+              "value": "136"
+            },
+            {
+              "title": "桥本有菜",
+              "value": "137"
+            },
+            {
+              "title": "韩国三级",
+              "value": "139"
+            },
+            {
+              "title": "岛国文化",
+              "value": "140"
+            },
+            {
+              "title": "逢泽美优",
+              "value": "197"
+            },
+            {
+              "title": "松本一香",
+              "value": "200"
+            },
+            {
+              "title": "濑户环奈",
+              "value": "212"
+            },
+            {
+              "title": "美园和花",
+              "value": "213"
+            },
+            {
+              "title": "北冈果林",
+              "value": "214"
+            },
+            {
+              "title": "波多野结衣",
+              "value": "215"
+            },
+            {
+              "title": "天马唯",
+              "value": "218"
+            },
+            {
+              "title": "木下日葵",
+              "value": "226"
+            },
+            {
+              "title": "沙月惠奈",
+              "value": "227"
+            },
+            {
+              "title": "弥生美月",
+              "value": "228"
+            },
+            {
+              "title": "乙爱丽丝",
+              "value": "229"
+            },
+            {
+              "title": "柏木小夏",
+              "value": "230"
+            },
+            {
+              "title": "彩月七绪",
+              "value": "231"
+            },
+            {
+              "title": "森日向子",
+              "value": "232"
+            },
+            {
+              "title": "花守夏步",
+              "value": "233"
+            },
+            {
+              "title": "北野未奈",
+              "value": "234"
+            },
+            {
+              "title": "宍户里帆",
+              "value": "235"
+            },
+            {
+              "title": "椿莉香",
+              "value": "236"
+            },
+            {
+              "title": "月野香澄",
+              "value": "237"
+            },
+            {
+              "title": "博多彩葉",
+              "value": "248"
+            },
+            {
+              "title": "蜜木叶",
+              "value": "249"
+            },
+            {
+              "title": "青坂葵",
+              "value": "250"
+            },
+            {
+              "title": "筱崎沙帆",
+              "value": "251"
+            },
+            {
+              "title": "園梨音",
+              "value": "252"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "ch21",
+      "title": "频道 · 国产",
+      "type": "media_list",
+      "functionName": "loadBlocks",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "channel",
+          "type": "constant",
+          "defaultValue": "21"
+        },
+        {
+          "name": "order",
+          "type": "enum",
+          "label": "排序",
+          "defaultValue": "new",
+          "enumOptions": [
+            {
+              "title": "最新",
+              "value": "new"
+            },
+            {
+              "title": "热度最高",
+              "value": "hot"
+            },
+            {
+              "title": "最多观看",
+              "value": "click"
+            },
+            {
+              "title": "最多收藏",
+              "value": "favorite"
+            }
+          ]
+        },
+        {
+          "name": "section",
+          "type": "enum",
+          "label": "板块",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部板块",
+              "value": ""
+            },
+            {
+              "title": "轻口调教",
+              "value": "76"
+            },
+            {
+              "title": "自慰喷水",
+              "value": "87"
+            },
+            {
+              "title": "巨乳萝莉",
+              "value": "90"
+            },
+            {
+              "title": "约炮嫖娼",
+              "value": "92"
+            },
+            {
+              "title": "全家乱伦",
+              "value": "104"
+            },
+            {
+              "title": "清纯学妹",
+              "value": "113"
+            },
+            {
+              "title": "强奸迷奸",
+              "value": "155"
+            },
+            {
+              "title": "国产自拍",
+              "value": "240"
+            },
+            {
+              "title": "偷拍实录",
+              "value": "275"
+            },
+            {
+              "title": "多人群P",
+              "value": "342"
+            },
+            {
+              "title": "勾引搭讪",
+              "value": "343"
+            },
+            {
+              "title": "反差母狗",
+              "value": "372"
+            },
+            {
+              "title": "女同百合",
+              "value": "452"
+            },
+            {
+              "title": "黑料泄密",
+              "value": "548"
+            },
+            {
+              "title": "车震野战",
+              "value": "577"
+            },
+            {
+              "title": "绿帽淫妻",
+              "value": "694"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "tag",
+      "title": "标签筛选",
+      "type": "media_list",
+      "functionName": "loadTag",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "tag",
+          "type": "enum",
+          "label": "标签",
+          "defaultValue": "",
+          "enumOptions": [
+            {
+              "title": "全部标签",
+              "value": ""
+            },
+            {
+              "title": "后入",
+              "value": "66"
+            },
+            {
+              "title": "素人",
+              "value": "68"
+            },
+            {
+              "title": "无码",
+              "value": "70"
+            },
+            {
+              "title": "国语",
+              "value": "71"
+            },
+            {
+              "title": "口交",
+              "value": "72"
+            },
+            {
+              "title": "车震",
+              "value": "75"
+            },
+            {
+              "title": "调教",
+              "value": "76"
+            },
+            {
+              "title": "痴女",
+              "value": "77"
+            },
+            {
+              "title": "69式",
+              "value": "78"
+            },
+            {
+              "title": "3p",
+              "value": "80"
+            },
+            {
+              "title": "cosplay1",
+              "value": "81"
+            },
+            {
+              "title": "丝袜",
+              "value": "83"
+            },
+            {
+              "title": "制服",
+              "value": "84"
+            },
+            {
+              "title": "女同",
+              "value": "85"
+            },
+            {
+              "title": "自慰",
+              "value": "87"
+            },
+            {
+              "title": "空姐",
+              "value": "88"
+            },
+            {
+              "title": "白虎",
+              "value": "89"
+            },
+            {
+              "title": "萝莉",
+              "value": "90"
+            },
+            {
+              "title": "口爆",
+              "value": "91"
+            },
+            {
+              "title": "约炮",
+              "value": "92"
+            },
+            {
+              "title": "学妹",
+              "value": "94"
+            },
+            {
+              "title": "侦察官",
+              "value": "98"
+            },
+            {
+              "title": "捆绑",
+              "value": "99"
+            },
+            {
+              "title": "中文字幕",
+              "value": "101"
+            },
+            {
+              "title": "人妻",
+              "value": "102"
+            },
+            {
+              "title": "舔鲍",
+              "value": "103"
+            },
+            {
+              "title": " 乱伦",
+              "value": "104"
+            },
+            {
+              "title": "御姐",
+              "value": "105"
+            },
+            {
+              "title": "巨乳",
+              "value": "107"
+            },
+            {
+              "title": "私房",
+              "value": "109"
+            },
+            {
+              "title": "91系列 ",
+              "value": "111"
+            },
+            {
+              "title": "外围",
+              "value": "112"
+            },
+            {
+              "title": "学生",
+              "value": "113"
+            },
+            {
+              "title": "野战",
+              "value": "114"
+            },
+            {
+              "title": "性感教师",
+              "value": "116"
+            },
+            {
+              "title": "毒龙",
+              "value": "118"
+            },
+            {
+              "title": "主播",
+              "value": "121"
+            },
+            {
+              "title": "韩国",
+              "value": "122"
+            },
+            {
+              "title": "颜射",
+              "value": "125"
+            },
+            {
+              "title": "露出",
+              "value": "126"
+            },
+            {
+              "title": "肛交",
+              "value": "127"
+            },
+            {
+              "title": "情趣",
+              "value": "129"
+            },
+            {
+              "title": "喷水",
+              "value": "130"
+            },
+            {
+              "title": "强奸",
+              "value": "133"
+            },
+            {
+              "title": "轮奸",
+              "value": "134"
+            },
+            {
+              "title": "ol",
+              "value": "135"
+            },
+            {
+              "title": "列车",
+              "value": "136"
+            },
+            {
+              "title": "泳装",
+              "value": "141"
+            },
+            {
+              "title": "女优",
+              "value": "142"
+            },
+            {
+              "title": "美臀",
+              "value": "145"
+            },
+            {
+              "title": "护士",
+              "value": "148"
+            },
+            {
+              "title": "迷奸",
+              "value": "155"
+            },
+            {
+              "title": "绿奴",
+              "value": "157"
+            },
+            {
+              "title": "模特",
+              "value": "169"
+            },
+            {
+              "title": "福利姬",
+              "value": "170"
+            },
+            {
+              "title": "jk",
+              "value": "212"
+            },
+            {
+              "title": "网黄明星",
+              "value": "236"
+            },
+            {
+              "title": "原创",
+              "value": "237"
+            },
+            {
+              "title": "自拍",
+              "value": "240"
+            },
+            {
+              "title": "抖音",
+              "value": "245"
+            },
+            {
+              "title": "网红",
+              "value": "250"
+            },
+            {
+              "title": "网黄",
+              "value": "269"
+            },
+            {
+              "title": "探花",
+              "value": "272"
+            },
+            {
+              "title": "偷拍",
+              "value": "275"
+            },
+            {
+              "title": "自制",
+              "value": "287"
+            },
+            {
+              "title": "原创up",
+              "value": "305"
+            },
+            {
+              "title": "交合",
+              "value": "310"
+            },
+            {
+              "title": "乳交",
+              "value": "311"
+            },
+            {
+              "title": "足交",
+              "value": "312"
+            },
+            {
+              "title": "内射",
+              "value": "313"
+            },
+            {
+              "title": "中出",
+              "value": "314"
+            },
+            {
+              "title": "深喉",
+              "value": "316"
+            },
+            {
+              "title": "骑乘",
+              "value": "319"
+            },
+            {
+              "title": "黑丝",
+              "value": "323"
+            },
+            {
+              "title": "老师",
+              "value": "324"
+            },
+            {
+              "title": "国产",
+              "value": "325"
+            },
+            {
+              "title": "白丝",
+              "value": "326"
+            },
+            {
+              "title": "姐姐",
+              "value": "327"
+            },
+            {
+              "title": "妈妈",
+              "value": "329"
+            },
+            {
+              "title": "剧情",
+              "value": "330"
+            },
+            {
+              "title": "按摩",
+              "value": "331"
+            },
+            {
+              "title": "妹妹",
+              "value": "332"
+            },
+            {
+              "title": "少妇",
+              "value": "333"
+            },
+            {
+              "title": "sm",
+              "value": "334"
+            },
+            {
+              "title": "女仆",
+              "value": "335"
+            },
+            {
+              "title": "偷情",
+              "value": "336"
+            },
+            {
+              "title": "户外",
+              "value": "337"
+            },
+            {
+              "title": "高潮",
+              "value": "338"
+            },
+            {
+              "title": "极品",
+              "value": "341"
+            },
+            {
+              "title": "群p",
+              "value": "342"
+            },
+            {
+              "title": "勾引",
+              "value": "343"
+            },
+            {
+              "title": "女神",
+              "value": "345"
+            },
+            {
+              "title": "少女",
+              "value": "346"
+            },
+            {
+              "title": "清纯",
+              "value": "348"
+            },
+            {
+              "title": "白浆",
+              "value": "350"
+            },
+            {
+              "title": "潮喷",
+              "value": "352"
+            },
+            {
+              "title": "闺蜜",
+              "value": "353"
+            },
+            {
+              "title": "诱惑",
+              "value": "354"
+            },
+            {
+              "title": "美女",
+              "value": "355"
+            },
+            {
+              "title": "校服",
+              "value": "371"
+            },
+            {
+              "title": "母狗",
+              "value": "372"
+            },
+            {
+              "title": "厕所",
+              "value": "374"
+            },
+            {
+              "title": "古装",
+              "value": "376"
+            },
+            {
+              "title": "跳舞",
+              "value": "378"
+            },
+            {
+              "title": "贫乳",
+              "value": "380"
+            },
+            {
+              "title": "酒店",
+              "value": "381"
+            },
+            {
+              "title": "野外",
+              "value": "382"
+            },
+            {
+              "title": "熟女",
+              "value": "383"
+            },
+            {
+              "title": "糖心企划",
+              "value": "385"
+            },
+            {
+              "title": "爆款",
+              "value": "398"
+            },
+            {
+              "title": "吞精",
+              "value": "404"
+            },
+            {
+              "title": "糖心vlog",
+              "value": "406"
+            },
+            {
+              "title": "高清无码",
+              "value": "407"
+            },
+            {
+              "title": "认证大神",
+              "value": "415"
+            },
+            {
+              "title": "挑战",
+              "value": "419"
+            },
+            {
+              "title": "波多野结衣",
+              "value": "432"
+            },
+            {
+              "title": "办公室",
+              "value": "437"
+            },
+            {
+              "title": "美少女",
+              "value": "439"
+            },
+            {
+              "title": "双飞",
+              "value": "440"
+            },
+            {
+              "title": "双马尾",
+              "value": "442"
+            },
+            {
+              "title": "反差",
+              "value": "443"
+            },
+            {
+              "title": "道具",
+              "value": "444"
+            },
+            {
+              "title": "多人",
+              "value": "446"
+            },
+            {
+              "title": "美足",
+              "value": "447"
+            },
+            {
+              "title": "秘书",
+              "value": "451"
+            },
+            {
+              "title": "百合",
+              "value": "452"
+            },
+            {
+              "title": "潮吹",
+              "value": "455"
+            },
+            {
+              "title": "舞蹈",
+              "value": "456"
+            },
+            {
+              "title": "淫语",
+              "value": "459"
+            },
+            {
+              "title": "巨尻",
+              "value": "461"
+            },
+            {
+              "title": "无套",
+              "value": "464"
+            },
+            {
+              "title": "美腿",
+              "value": "465"
+            },
+            {
+              "title": "爆操",
+              "value": "467"
+            },
+            {
+              "title": "美乳",
+              "value": "469"
+            },
+            {
+              "title": "射精",
+              "value": "473"
+            },
+            {
+              "title": "娇喘",
+              "value": "475"
+            },
+            {
+              "title": "呻吟",
+              "value": "476"
+            },
+            {
+              "title": "情侣",
+              "value": "487"
+            },
+            {
+              "title": "长腿",
+              "value": "492"
+            },
+            {
+              "title": "高跟",
+              "value": "493"
+            },
+            {
+              "title": "乱伦",
+              "value": "515"
+            },
+            {
+              "title": "JK",
+              "value": "532"
+            },
+            {
+              "title": "反差婊",
+              "value": "546"
+            },
+            {
+              "title": "厕所偷拍",
+              "value": "547"
+            },
+            {
+              "title": "黑料泄密",
+              "value": "548"
+            },
+            {
+              "title": "黑丝美腿",
+              "value": "550"
+            },
+            {
+              "title": "SM",
+              "value": "556"
+            },
+            {
+              "title": "破处",
+              "value": "557"
+            },
+            {
+              "title": "多人运动",
+              "value": "561"
+            },
+            {
+              "title": "性感内衣",
+              "value": "571"
+            },
+            {
+              "title": "眼镜",
+              "value": "572"
+            },
+            {
+              "title": "3P",
+              "value": "581"
+            },
+            {
+              "title": "潮吹放尿",
+              "value": "582"
+            },
+            {
+              "title": "群P激战",
+              "value": "603"
+            },
+            {
+              "title": "OL",
+              "value": "604"
+            },
+            {
+              "title": "兄妹乱伦",
+              "value": "619"
+            },
+            {
+              "title": "滴蜡",
+              "value": "624"
+            },
+            {
+              "title": "粉嫩",
+              "value": "636"
+            },
+            {
+              "title": "按摩技师",
+              "value": "660"
+            },
+            {
+              "title": "上位骑乘",
+              "value": "661"
+            },
+            {
+              "title": "舌吻",
+              "value": "664"
+            },
+            {
+              "title": "打飞机",
+              "value": "667"
+            },
+            {
+              "title": "调教凌辱",
+              "value": "673"
+            },
+            {
+              "title": "寝取NTR",
+              "value": "679"
+            },
+            {
+              "title": "中出内射",
+              "value": "682"
+            },
+            {
+              "title": "手指插入",
+              "value": "683"
+            },
+            {
+              "title": "泡泡浴",
+              "value": "685"
+            },
+            {
+              "title": "辣妹",
+              "value": "693"
+            },
+            {
+              "title": "绿帽",
+              "value": "694"
+            },
+            {
+              "title": "抖音风",
+              "value": "695"
+            },
+            {
+              "title": "纹身",
+              "value": "719"
+            },
+            {
+              "title": "女友",
+              "value": "721"
+            },
+            {
+              "title": "比基尼",
+              "value": "746"
+            },
+            {
+              "title": "后宫",
+              "value": "786"
+            },
+            {
+              "title": "大屌",
+              "value": "1011"
+            },
+            {
+              "title": "热门大瓜",
+              "value": "1064"
+            },
+            {
+              "title": "网红黑料",
+              "value": "1065"
+            },
+            {
+              "title": "伦理道德",
+              "value": "1068"
+            },
+            {
+              "title": "真实裸聊",
+              "value": "1069"
+            },
+            {
+              "title": "自慰喷水",
+              "value": "1085"
+            },
+            {
+              "title": "风俗女郎",
+              "value": "1128"
+            },
+            {
+              "title": "合集",
+              "value": "1130"
+            },
+            {
+              "title": "药物",
+              "value": "1131"
+            },
+            {
+              "title": "赛车女郎",
+              "value": "1132"
+            },
+            {
+              "title": "姐姐系",
+              "value": "1135"
+            },
+            {
+              "title": "拘束",
+              "value": "1138"
+            },
+            {
+              "title": "羞耻",
+              "value": "1146"
+            },
+            {
+              "title": "便利店",
+              "value": "1148"
+            },
+            {
+              "title": "兔女郎",
+              "value": "1151"
+            },
+            {
+              "title": "运动服",
+              "value": "1206"
+            },
+            {
+              "title": "日本",
+              "value": "1251"
+            },
+            {
+              "title": "羞辱",
+              "value": "1282"
+            },
+            {
+              "title": "近亲相奸",
+              "value": "1351"
+            },
+            {
+              "title": "免费",
+              "value": "1697"
+            },
+            {
+              "title": "第一视角",
+              "value": "1741"
+            },
+            {
+              "title": "父女乱伦",
+              "value": "1750"
+            },
+            {
+              "title": "逢泽美优",
+              "value": "1779"
+            },
+            {
+              "title": "河北彩花",
+              "value": "1780"
+            },
+            {
+              "title": "松本一香",
+              "value": "1781"
+            },
+            {
+              "title": "美园和花",
+              "value": "1782"
+            },
+            {
+              "title": "北冈果林",
+              "value": "1783"
+            },
+            {
+              "title": "天马唯",
+              "value": "1784"
+            },
+            {
+              "title": "木下日葵",
+              "value": "1785"
+            },
+            {
+              "title": "弥生美月",
+              "value": "1787"
+            },
+            {
+              "title": "乙爱丽丝",
+              "value": "1788"
+            },
+            {
+              "title": "柏木小夏",
+              "value": "1789"
+            },
+            {
+              "title": "森日向子",
+              "value": "1791"
+            },
+            {
+              "title": "椿莉香",
+              "value": "1795"
+            },
+            {
+              "title": "園梨音",
+              "value": "1802"
+            },
+            {
+              "title": "人妻偷情",
+              "value": "1831"
+            },
+            {
+              "title": "手交",
+              "value": "1837"
+            },
+            {
+              "title": "人妻熟女",
+              "value": "1865"
+            },
+            {
+              "title": "嫂子乱伦",
+              "value": "2128"
+            },
+            {
+              "title": "内射中出",
+              "value": "2667"
+            },
+            {
+              "title": "女仆装",
+              "value": "2682"
+            },
+            {
+              "title": "粉穴",
+              "value": "2696"
+            },
+            {
+              "title": "趣味挑战",
+              "value": "2727"
+            }
+          ]
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "title": "搜索",
+      "type": "media_list",
+      "functionName": "search",
+      "cacheDuration": 0,
+      "params": [
+        {
+          "name": "keyword",
+          "type": "string",
+          "label": "关键词",
+          "defaultValue": ""
+        },
+        {
+          "name": "page",
+          "type": "page"
+        }
+      ]
+    }
   ]
 };
 
