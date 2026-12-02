@@ -5,7 +5,7 @@ var WidgetMetadata = {
   "id": "com.capy.txxkl7s60j",
   "title": "糖心Vlog",
   "version": "1.0.2",
-  "description": "糖心Vlog（CapyPlayer 版，复用现有糖心后台）",
+  "description": "糖心Vlog（CapyPlayer 版，",
   "author": "李小白",
   "site": "https://txxkl7s60j.com",
   "timeoutSeconds": 30,
